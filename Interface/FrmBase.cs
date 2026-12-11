@@ -1,22 +1,18 @@
 ﻿using Metier;
 
-namespace Interface
-{
-    public partial class FrmBase : Form
-    {
+namespace Interface {
+    public partial class FrmBase : Form {
         // Session en cours : contient les données de l'utilisateur connecté et les données nécessaires à l'application
         // null! : indique que la variable sera initialisée avant son utilisation, même si le constructeur par défaut ne l'initialise pas (injection de dépendance dans les formulaires secondaires)
         protected Session session = null!;
 
         // Constructeur par défaut pour le concepteur de formulaire
-        protected FrmBase()
-        {
+        protected FrmBase() {
             InitializeComponent();
         }
 
         // contructeur pour les formulaires secondaires, qui nécessite une session en paramètre (injection de dépendance)
-        protected FrmBase(Session uneSession)
-        {
+        protected FrmBase(Session uneSession) {
             InitializeComponent();
             session = uneSession;
         }
@@ -26,60 +22,50 @@ namespace Interface
         // <summary>
         /// Événement déclenché lors du chargement du formulaire.
         /// </summary>
-        private void FrmBase_Load(object sender, EventArgs e)
-        {
+        private void FrmBase_Load(object sender, EventArgs e) {
             parametrerComposant();
         }
 
-        private void FrmBase_FormClosed(object sender, FormClosedEventArgs e)
-        {
-            // s'il ne reste qu'un formulaire en mémoire, cela signifie que l'utilisateur a fermé l'application
-            // il faut alors quitter le thread de l'application pour éviter que le formulaire parent reste ouvert en arrière-plan
-
+        private void FrmBase_FormClosed(object sender, FormClosedEventArgs e) {
+            // s'il n'y a plus de formulaire ouvert, on quitte l'application
+            if (Application.OpenForms.Count == 0) {
+                Application.Exit();
+            }
         }
 
-        private void ficheMédicamentToolStripMenuItem_Click(object sender, EventArgs e)
-        {
+        private void ficheMédicamentToolStripMenuItem_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmMedicament(session));
         }
 
-        private void programmerRendezVous_Click(object sender, EventArgs e)
-        {
-            // ouvrirFormulaire(new FrmVisiteAjout(session));
+        private void programmerRendezVous_Click(object sender, EventArgs e) {
+            ouvrirFormulaire(new FrmVisiteAjout(session));
         }
 
-        private void modifierRendezVous_Click(object sender, EventArgs e)
-        {
+        private void modifierRendezVous_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmVisiteModification(session));
         }
 
-        private void imprimerRendezvous_Click(object sender, EventArgs e)
-        {
+        private void imprimerRendezvous_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmVisiteImpression(session));
         }
 
-        private void enregistrerBilan_Click(object sender, EventArgs e)
-        {
+        private void enregistrerBilan_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmVisiteBilan(session));
         }
 
-        private void consulterVisite_Click(object sender, EventArgs e)
-        {
+        private void consulterVisite_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmVisiteConsultation(session));
         }
 
-        private void listePraticien_Click(object sender, EventArgs e)
-        {
+        private void listePraticien_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmPraticienListe(session));
         }
 
-        private void nouveauPraticien_Click(object sender, EventArgs e)
-        {
+        private void nouveauPraticien_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmPraticienAjout(session));
         }
 
-        private void modifierPraticien_Click(object sender, EventArgs e)
-        {
+        private void modifierPraticien_Click(object sender, EventArgs e) {
             // ouvrirFormulaire(new FrmPraticienModification(session));
         }
 
@@ -90,21 +76,19 @@ namespace Interface
         // <summary>
         /// Ouvre un formulaire secondaire 
         /// </summary>
-        private void ouvrirFormulaire(Form frm)
-        {
-           
+        private void ouvrirFormulaire(Form frm) {
+            frm.Show();
+            this.Close();
         }
 
-        private void parametrerComposant()
-        {
+        private void parametrerComposant() {
             Text = "Laboratoire pharmaceutique Galaxy-Swiss Bourdin - Gestion des visites";
             this.Icon = Properties.Resources.iconeGSB;
             KeyPreview = true;
             // Supprimer les marges d'images des ToolStripMenuItem pour un rendu plus épuré
             supprimerImageMargin();
 
-            if (!DesignMode)
-            {
+            if (!DesignMode) {
                 lblVisiteur.Text = session!.NomVisiteur;
 
                 // Taille minimale fixe
@@ -131,25 +115,19 @@ namespace Interface
             }
         }
 
-        private void supprimerImageMargin()
-        {
-            foreach (ToolStripMenuItem menu in menuStrip1.Items)
-            {
+        private void supprimerImageMargin() {
+            foreach (ToolStripMenuItem menu in menuStrip1.Items) {
                 supprimerImageMarginRecursive(menu);
             }
         }
 
-        private void supprimerImageMarginRecursive(ToolStripMenuItem menu)
-        {
-            if (menu.DropDown is ToolStripDropDownMenu dropDown)
-            {
+        private void supprimerImageMarginRecursive(ToolStripMenuItem menu) {
+            if (menu.DropDown is ToolStripDropDownMenu dropDown) {
                 dropDown.ShowImageMargin = false;     // supprime la colonne grise
             }
 
-            foreach (ToolStripItem item in menu.DropDownItems)
-            {
-                if (item is ToolStripMenuItem sousMenu)
-                {
+            foreach (ToolStripItem item in menu.DropDownItems) {
+                if (item is ToolStripMenuItem sousMenu) {
                     supprimerImageMarginRecursive(sousMenu);
                 }
             }

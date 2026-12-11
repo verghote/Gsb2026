@@ -5,14 +5,8 @@
 // Date   : 23/11/2022
 // ------------------------------------------
 
-using System;
-
-using System.Collections.Generic;
-
-namespace Metier
-{
-    public class Praticien : IComparable<Praticien>
-    {
+namespace Metier {
+    public class Praticien : IComparable<Praticien> {
 
         // Le tri par défaut d'un conteneur d'objets Praticien se fera sur le nom et le prénom
 
@@ -35,8 +29,7 @@ namespace Metier
         public Specialite? Specialite { get; set; }
 
         // Constructeur
-        public Praticien(int id, string nom, string prenom, string rue, string codePostal, string ville, string email, string telephone, TypePraticien? type, Specialite? specialite)
-        {
+        public Praticien(int id, string nom, string prenom, string rue, string codePostal, string ville, string email, string telephone, TypePraticien? type, Specialite? specialite) {
             Id = id;
             Nom = nom;
             Prenom = prenom;

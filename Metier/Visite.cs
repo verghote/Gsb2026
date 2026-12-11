@@ -47,7 +47,7 @@ namespace Metier
             lesEchantillons = new SortedDictionary<Medicament, int>();
 
             // mise à jour de la relation bidirectionnelle avec l'objet Praticien
-           
+            LePraticien.ajouteVisite(this);
 
         }
 
@@ -65,9 +65,11 @@ namespace Metier
         // si le médicament est déjà dans le dictionnaire on cumule les quantités
         public void ajouterEchantillon(Medicament unMedicament, int uneQuantite)
         {
-           
-		   
-		   
+            if (lesEchantillons.ContainsKey(unMedicament)) {
+                lesEchantillons[unMedicament] += uneQuantite;
+            } else {
+                lesEchantillons.Add(unMedicament, uneQuantite);
+            }
         }
 
         // supprimer un échantillon

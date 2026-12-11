@@ -7,6 +7,7 @@
 using Metier;
 using Microsoft.Extensions.Configuration;
 using MySqlConnector;
+using System.Data;
 
 namespace Donnee {
     /// <summary>
@@ -14,6 +15,7 @@ namespace Donnee {
     /// Assure le chargement des entités métier en mémoire et la configuration de la base de données.
     /// </summary>
     public static class Passerelle {
+
         /// <summary>
         /// Chaîne de connexion à la base de données, initialisée lors de la première connexion.
         /// </summary>
@@ -70,12 +72,14 @@ namespace Donnee {
             return chargerDonneesSession(cnx);
         }
 
+
         /// <summary>
         /// Charge toutes les données nécessaires à une session.
         /// </summary>
         /// <param name="cnx">Connexion MySQL active.</param>
         /// <returns>L'instance de la Session initialisée.</returns>
         public static Session chargerDonneesSession(MySqlConnection cnx) {
+
             string nomVisiteur = getNomVisiteur(cnx);
 
             List<Motif> lesMotifs = chargerLesMotifs(cnx);
@@ -108,13 +112,12 @@ namespace Donnee {
         /// <param name="cnx">Connexion MySQL active.</param>
         /// <returns>nomPrenom de la vue leVisiteur</returns>
         private static string getNomVisiteur(MySqlConnection cnx) {
-            string sql = "SELECT nomPrenom FROM leVisiteur;";
+            string sql = """
+                Select nomPrenom 
+                From leVisiteur;
+                """;
             using MySqlCommand cmd = new MySqlCommand(sql, cnx);
-            object? result = cmd.ExecuteScalar();
-            if (result == null || result == DBNull.Value) {
-                throw new InvalidOperationException("Aucun visiteur trouvé avec ces identifiants ou la vue 'leVisiteur' est vide.");
-            }
-            return (string)result;
+            return (string)cmd.ExecuteScalar()!;
         }
 
         /// <summary>
@@ -124,18 +127,16 @@ namespace Donnee {
         /// <returns>Liste des motifs triés par libellé</returns>
         private static List<Motif> chargerLesMotifs(MySqlConnection cnx) {
             List<Motif> lesMotifs = new List<Motif>();
-            string sql = "SELECT id, libelle FROM Motif ORDER BY libelle;";
+            string sql = """
+                Select id, libelle 
+                From Motif 
+                Order by libelle;
+                """;
             using MySqlCommand cmd = new MySqlCommand(sql, cnx);
             using MySqlDataReader curseur = cmd.ExecuteReader();
             while (curseur.Read()) {
                 lesMotifs.Add(new Motif(curseur.GetInt32("id"), curseur.GetString("libelle")));
             }
-
-            // Détection globale de l'absence de motifs
-            if (lesMotifs.Count == 0) {
-                throw new InvalidOperationException("La table des motifs de visite n'est pas alimentée.");
-            }
-
             return lesMotifs;
         }
 
@@ -146,18 +147,16 @@ namespace Donnee {
         /// <returns>Liste des types de praticiens triés par libellé</returns>
         private static List<TypePraticien> chargerLesTypesPraticien(MySqlConnection cnx) {
             List<TypePraticien> lesTypes = new List<TypePraticien>();
-            string sql = "SELECT id, libelle FROM TypePraticien ORDER BY libelle;";
+            string sql = """
+                Select id, libelle 
+                From TypePraticien 
+                Order by libelle;
+                """;
             using MySqlCommand cmd = new MySqlCommand(sql, cnx);
             using MySqlDataReader curseur = cmd.ExecuteReader();
             while (curseur.Read()) {
                 lesTypes.Add(new TypePraticien(curseur.GetString("id"), curseur.GetString("libelle")));
             }
-
-            // Détection globale de l'absence de types de praticiens
-            if (lesTypes.Count == 0) {
-                throw new InvalidOperationException("La table des types de praticiens n'est pas alimentée.");
-            }
-
             return lesTypes;
         }
 
@@ -168,15 +167,15 @@ namespace Donnee {
         /// <returns>Liste des spécialités triées par libellé</returns>
         private static List<Specialite> chargerLesSpecialites(MySqlConnection cnx) {
             List<Specialite> lesSpecialites = new List<Specialite>();
-            string sql = "SELECT id, libelle FROM Specialite ORDER BY libelle;";
+            string sql = """
+                Select id, libelle 
+                From Specialite 
+                Order by libelle;
+                """;
             using MySqlCommand cmd = new MySqlCommand(sql, cnx);
             using MySqlDataReader curseur = cmd.ExecuteReader();
             while (curseur.Read()) {
                 lesSpecialites.Add(new Specialite(curseur.GetString("id"), curseur.GetString("libelle")));
-            }
-            // Détection globale de l'absence de spécialités 
-            if (lesSpecialites.Count == 0) {
-                throw new InvalidOperationException("La table des spécialités médicales n'est pas alimentée.");
             }
             return lesSpecialites;
         }
@@ -188,19 +187,20 @@ namespace Donnee {
         /// <returns>Liste des familles triées par libellé</returns>
         private static List<Famille> chargerLesFamilles(MySqlConnection cnx) {
             List<Famille> lesFamilles = new();
-            string sql = "SELECT id, libelle FROM Famille ORDER BY libelle;";
+            string sql = """
+                Select id, libelle 
+                From Famille 
+                Order by libelle;
+                """;
             using MySqlCommand cmd = new MySqlCommand(sql, cnx);
             using MySqlDataReader curseur = cmd.ExecuteReader();
             while (curseur.Read()) {
                 string id = curseur.GetString("id");
                 lesFamilles.Add(new Famille(id, curseur.GetString("libelle")));
             }
-            // Détection globale de l'absence de familles 
-            if (lesFamilles.Count == 0) {
-                throw new InvalidOperationException("La table des familles de médicaments n'est pas alimentée.");
-            }
             return lesFamilles;
         }
+
 
         /// <summary>
         /// Charge la liste des villes associées au visiteur.
@@ -209,11 +209,14 @@ namespace Donnee {
         /// <returns>Liste des villes : nom, codePostal</returns>
         private static List<Ville> chargerMesVilles(MySqlConnection cnx) {
             List<Ville> mesVilles = new List<Ville>();
-            // À compléter  ou retourne une liste vide par défaut
-
-            // Détection globale de l'absence de villes 
-            if (mesVilles.Count == 0) {
-                throw new InvalidOperationException("La table des villes n'est pas alimentée.");
+            string sql = """
+                Select nom, codePostal 
+                From mesVilles;
+            """;
+            using MySqlCommand cmd = new MySqlCommand(sql, cnx);
+            using MySqlDataReader curseur = cmd.ExecuteReader();
+            while (curseur.Read()) {
+                mesVilles.Add(new Ville(curseur.GetString("nom"), curseur.GetString("codePostal")));
             }
             return mesVilles;
         }
@@ -226,24 +229,26 @@ namespace Donnee {
         /// <returns>Liste des médicaments triés par nom</returns>
         /// <exception cref="InvalidOperationException">Levée si la table des médicaments n'est pas alimentée.</exception>
         private static List<Medicament> chargerLesMedicaments(MySqlConnection cnx, List<Famille> lesFamilles) {
-            // Sécurité pédagogique : Vérification que les familles sont présentes
-            if (lesFamilles == null || lesFamilles.Count == 0) {
-                throw new InvalidOperationException("La table des familles de médicaments n'est pas alimentée.");
-            }
-
             List<Medicament> lesMedicaments = new List<Medicament>();
-            // À compléter 
-
-
-            // Détection globale de l'absence de médicaments (message clair pour les étudiants)
-            if (lesMedicaments.Count == 0) {
-                throw new InvalidOperationException("La table des médicaments n'est pas alimentée.");
+            Dictionary<string, Famille> familles = lesFamilles.ToDictionary(f => f.Id);
+            string sql = """
+                     Select id, nom, composition, effets, contreIndication, idFamille 
+                     From Medicament 
+                     Order by nom;
+              """;
+            using MySqlCommand cmd = new MySqlCommand(sql, cnx);
+            using MySqlDataReader curseur = cmd.ExecuteReader();
+            while (curseur.Read()) {
+                lesMedicaments.Add(new Medicament(
+                    curseur.GetString("id"),
+                    curseur.GetString("nom"),
+                    curseur.GetString("composition"),
+                    curseur.GetString("effets"),
+                    curseur.GetString("contreIndication"),
+                    familles[curseur.GetString("idFamille")]));
             }
-
-
-            return new List<Medicament>();
+            return lesMedicaments;
         }
-
         /// <summary>
         /// Charge la liste des praticiens associés au visiteur.
         /// </summary>
@@ -252,34 +257,20 @@ namespace Donnee {
         /// <param name="lesSpecialites">Liste des spécialités</param>
         /// <returns>Liste des praticiens</returns>
         private static List<Praticien> chargerMesPraticiens(MySqlConnection cnx, List<TypePraticien> lesTypes, List<Specialite> lesSpecialites) {
-            if (lesTypes == null || lesTypes.Count == 0) {
-                throw new InvalidOperationException("La table des types de praticiens n'est pas alimentée.");
-            }
-
             List<Praticien> mesPraticiens = new List<Praticien>();
             Dictionary<string, TypePraticien> types = lesTypes.ToDictionary(t => t.Id);
-            Dictionary<string, Specialite> specialites = (lesSpecialites ?? new List<Specialite>()).ToDictionary(s => s.Id);
-
-            string sql = "SELECT id, nom, prenom, rue, codePostal, ville, email, telephone, idType, idSpecialite FROM mespraticiens;";
+            Dictionary<string, Specialite> specialites = lesSpecialites.ToDictionary(s => s.Id);
+            string sql = """
+                Select id, nom, prenom, rue, codePostal, ville, email, telephone, idType, idSpecialite 
+                From mespraticiens;
+                """;
             using MySqlCommand cmd = new MySqlCommand(sql, cnx);
             using MySqlDataReader curseur = cmd.ExecuteReader();
-
-            int indexSpecialite = curseur.GetOrdinal("idSpecialite");
-
             while (curseur.Read()) {
-                string idType = curseur.GetString("idType");
-                if (!types.TryGetValue(idType, out TypePraticien? type)) {
-                    throw new InvalidOperationException($"Type de praticien introuvable (ID : {idType}).");
-                }
-
                 Specialite? specialite = null;
-                if (!curseur.IsDBNull(indexSpecialite)) {
-                    string idSpe = curseur.GetString(indexSpecialite);
-                    if (specialites.TryGetValue(idSpe, out Specialite? sp)) {
-                        specialite = sp;
-                    }
+                if (!curseur.IsDBNull("idSpecialite")) {
+                    specialite = specialites[curseur.GetString("idSpecialite")];
                 }
-
                 mesPraticiens.Add(new Praticien(
                     curseur.GetInt32("id"),
                     curseur.GetString("nom"),
@@ -289,10 +280,9 @@ namespace Donnee {
                     curseur.GetString("ville"),
                     curseur.GetString("email"),
                     curseur.GetString("telephone"),
-                    type,
+                    types[curseur.GetString("idType")],
                     specialite));
             }
-
             return mesPraticiens;
         }
 
@@ -305,59 +295,29 @@ namespace Donnee {
         /// <param name="lesMedicaments">Liste des médicaments</param>
         /// <returns>Liste des visites</returns>
         private static List<Visite> chargerMesVisites(MySqlConnection cnx, List<Motif> lesMotifs, List<Praticien> lesPraticiens, List<Medicament> lesMedicaments) {
-            if (lesMotifs == null || lesMotifs.Count == 0 || lesPraticiens == null || lesPraticiens.Count == 0) {
-                throw new InvalidOperationException("Les tables de référence (motifs ou praticiens) ne sont pas alimentées.");
-            }
-
             List<Visite> mesVisites = new List<Visite>();
             Dictionary<int, Motif> motifs = lesMotifs.ToDictionary(m => m.Id);
             Dictionary<int, Praticien> praticiens = lesPraticiens.ToDictionary(p => p.Id);
-            Dictionary<string, Medicament> medicaments = (lesMedicaments ?? new List<Medicament>()).ToDictionary(m => m.Id);
-
-            string sql = "SELECT id, dateEtHeure, idMotif, idPraticien, bilan, premierMedicament, secondMedicament FROM mesVisites;";
+            Dictionary<string, Medicament> medicaments = lesMedicaments.ToDictionary(m => m.Id);
+            string sql = """
+                Select id, dateEtHeure, idMotif, idPraticien, bilan, premierMedicament, secondMedicament 
+                From mesVisites;
+                """;
             using MySqlCommand cmd = new MySqlCommand(sql, cnx);
             using MySqlDataReader curseur = cmd.ExecuteReader();
-
-            int indexBilan = curseur.GetOrdinal("bilan");
-            int indexSecondMedicament = curseur.GetOrdinal("secondMedicament");
-
             while (curseur.Read()) {
-                int id = curseur.GetInt32("id");
-                int idPraticien = curseur.GetInt32("idPraticien");
-                int idMotif = curseur.GetInt32("idMotif");
-                DateTime dateEtHeure = curseur.GetDateTime("dateEtHeure");
-
-                if (!praticiens.TryGetValue(idPraticien, out Praticien? praticien) || praticien == null) {
-                    throw new InvalidOperationException($"Visite ID {id} : Praticien introuvable (ID : {idPraticien}).");
+                Visite visite = new Visite(
+                    curseur.GetInt32("id"),
+                    praticiens[curseur.GetInt32("idPraticien")],
+                    motifs[curseur.GetInt32("idMotif")],
+                    curseur.GetDateTime("dateEtHeure"));
+                if (!curseur.IsDBNull("bilan")) {
+                    Medicament? second = curseur.IsDBNull("secondMedicament") ? null : medicaments[curseur.GetString("secondMedicament")];
+                    visite.enregistrerBilan(curseur.GetString("bilan"),
+                        medicaments[curseur.GetString("premierMedicament")], second);
                 }
-                if (!motifs.TryGetValue(idMotif, out Motif? motif) || motif == null) {
-                    throw new InvalidOperationException($"Visite ID {id} : Motif introuvable (ID : {idMotif}).");
-                }
-
-                Visite visite = new Visite(id, praticien, motif, dateEtHeure);
-
-                if (!curseur.IsDBNull(indexBilan)) {
-                    string bilan = curseur.GetString("bilan");
-                    string idPremierMed = curseur.GetString("premierMedicament");
-
-                    if (!medicaments.TryGetValue(idPremierMed, out Medicament? premier) || premier == null) {
-                        throw new InvalidOperationException($"Visite ID {id} : Premier médicament introuvable (ID : {idPremierMed}).");
-                    }
-
-                    Medicament? second = null;
-                    if (!curseur.IsDBNull(indexSecondMedicament)) {
-                        string idSecondMed = curseur.GetString(indexSecondMedicament);
-                        if (medicaments.TryGetValue(idSecondMed, out Medicament? sec)) {
-                            second = sec;
-                        }
-                    }
-
-                    visite.enregistrerBilan(bilan, premier, second);
-                }
-
                 mesVisites.Add(visite);
             }
-
             return mesVisites;
         }
 
@@ -368,7 +328,22 @@ namespace Donnee {
         /// <param name="lesVisites">Liste des visites déjà chargées</param>
         /// <param name="medicaments">Liste des médicaments déjà chargés</param>
         private static void chargerMesEchantillons(MySqlConnection cnx, List<Visite> lesVisites, List<Medicament> lesMedicaments) {
-            // À compléter 
+            Dictionary<int, Visite> visites = lesVisites.ToDictionary(v => v.Id);
+            Dictionary<string, Medicament> medicaments = lesMedicaments.ToDictionary(m => m.Id);
+            string sql = """
+                Select idVisite, idMedicament, quantite 
+                From mesEchantillons;
+            """;
+            using MySqlCommand cmd = new MySqlCommand(sql, cnx);
+            using MySqlDataReader curseur = cmd.ExecuteReader();
+            while (curseur.Read()) {
+                int idVisite = curseur.GetInt32("idVisite");
+                string idMedicament = curseur.GetString("idMedicament");
+                int quantite = curseur.GetInt32("quantite");
+                Visite visite = visites[idVisite];
+                Medicament medicament = medicaments[idMedicament];
+                visite.ajouterEchantillon(medicament, quantite);
+            }
         }
 
         /// <summary>
